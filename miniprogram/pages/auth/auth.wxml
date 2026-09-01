@@ -1,0 +1,82 @@
+<!-- pages/auth/auth.wxml -->
+<navigation-bar title="博雅助手" back="{{false}}" color="black" background="#FFF"></navigation-bar>
+
+<view class="page-container">
+  <view class="auth-body">
+
+    <view wx:if="{{loading}}" class="state-block">
+      <text class="state-title">正在登录…</text>
+    </view>
+
+    <view wx:elif="{{error && memberStatus === 'none'}}" class="state-block">
+      <text class="state-title">{{error}}</text>
+      <button class="btn-primary" bind:tap="bootstrap">重试</button>
+    </view>
+
+    <!-- 尚未申请 / 重新申请 -->
+    <view wx:elif="{{memberStatus === 'none'}}" class="apply-section">
+      <text class="hero-title">申请加入博雅助手</text>
+      <text class="hero-desc">本小程序仅对队员开放，请提交资料等待管理员审核</text>
+
+      <view class="avatar-wrap">
+        <button class="avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+          <image class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+          <view class="avatar-hint">点击授权头像</view>
+        </button>
+      </view>
+
+      <form class="apply-form" bindsubmit="onFormSubmit">
+        <view class="form-field">
+          <text class="field-label">微信昵称</text>
+          <input
+            class="field-input nickname-input"
+            type="nickname"
+            name="nickName"
+            placeholder="点击填写微信昵称"
+            placeholder-class="field-placeholder"
+            bind:change="onNicknameChange"
+          />
+        </view>
+
+        <view class="form-field">
+          <text class="field-label">实名</text>
+          <input
+            class="field-input"
+            name="displayName"
+            placeholder="请输入真实姓名，便于管理员核对"
+            placeholder-class="field-placeholder"
+            bind:input="onDisplayNameInput"
+          />
+        </view>
+
+        <button
+          class="btn-primary"
+          form-type="submit"
+          loading="{{submitting}}"
+          disabled="{{submitting}}"
+        >提交审核</button>
+        <text wx:if="{{submitError}}" class="submit-error">{{submitError}}</text>
+      </form>
+    </view>
+
+    <!-- 审核中 -->
+    <view wx:elif="{{memberStatus === 'pending'}}" class="state-block">
+      <text class="status-badge status-badge--pending">{{statusLabel}}</text>
+      <text class="state-title">申请已提交</text>
+      <text class="state-desc">管理员审核通过后即可使用首页、活动和用户功能</text>
+      <view wx:if="{{displayName}}" class="applied-info">
+        <text>实名：{{displayName}}</text>
+      </view>
+      <button class="btn-secondary" bind:tap="onRefreshStatus">刷新审核状态</button>
+    </view>
+
+    <!-- 未通过 -->
+    <view wx:elif="{{memberStatus === 'rejected'}}" class="state-block">
+      <text class="status-badge status-badge--rejected">{{statusLabel}}</text>
+      <text class="state-title">暂未通过审核</text>
+      <text class="state-desc">如有疑问请联系管理员，或修改资料后重新申请</text>
+      <button class="btn-primary" bind:tap="onReapply">重新申请</button>
+    </view>
+
+  </view>
+</view>

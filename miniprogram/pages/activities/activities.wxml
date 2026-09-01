@@ -1,0 +1,6 @@
+<!-- pages/activities/activities.wxml -->
+<navigation-bar title="活动" back="{{false}}" color="black" background="#FFF"></navigation-bar>
+
+<view class="page-container">
+  <view class="placeholder">活动页（开发中）</view>
+</view>

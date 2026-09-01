@@ -1,0 +1,472 @@
+/* pages/home/home.less */
+
+// --- tokens ---
+@color-bg: #f5f6f8;
+@color-card: #ffffff;
+@color-text: #1a1a1a;
+@color-text-secondary: #5c5c5c;
+@color-text-muted: #9a9a9a;
+@color-border: #ececec;
+
+@color-relay: #1677ff;
+@color-relay-bg: #eef5ff;
+@color-relay-join: #0958d9;
+@color-relay-manage: #d48806;
+@color-relay-manage-bg: #fff7e6;
+
+@color-check: #389e0d;
+@color-check-bg: #f0f9eb;
+
+@radius-card: 16rpx;
+@radius-inner: 12rpx;
+
+// --- page layout ---
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: @color-bg;
+  color: @color-text;
+}
+
+.page-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.main-scroll {
+  flex: 1;
+  height: 0;
+}
+
+.header-title {
+  padding: 20rpx 32rpx 12rpx;
+}
+
+.today-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: @color-text;
+  letter-spacing: 1rpx;
+}
+
+// --- date cards ---
+.date-list {
+  padding: 0 24rpx 16rpx;
+}
+
+.date-item {
+  margin-bottom: 20rpx;
+  background: @color-card;
+  border-radius: @radius-card;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+.date-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 28rpx;
+  background: @color-card;
+
+  &:active {
+    background: #fafafa;
+  }
+}
+
+.date-text {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: @color-text;
+}
+
+.arrow {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  color: @color-text-muted;
+  font-size: 22rpx;
+}
+
+.date-content {
+  padding: 0 24rpx 28rpx;
+  border-top: 1rpx solid @color-border;
+}
+
+.two-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 28rpx;
+  padding-top: 8rpx;
+}
+
+// --- relay / check sections (visual distinction) ---
+.block {
+  padding: 20rpx 20rpx 8rpx;
+  border-radius: @radius-inner;
+}
+
+.relay-block {
+  background: @color-relay-bg;
+  border-left: 6rpx solid @color-relay;
+}
+
+.check-block {
+  background: @color-check-bg;
+  border-left: 6rpx solid @color-check;
+}
+
+.block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.block-title {
+  flex: 1;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: @color-text;
+}
+
+.empty-hint {
+  padding: 8rpx 4rpx 16rpx;
+  font-size: 24rpx;
+  color: @color-text-muted;
+  line-height: 1.5;
+}
+
+// --- relay entry list ---
+.relay-entry {
+  margin-bottom: 16rpx;
+  padding: 20rpx;
+  background: @color-card;
+  border-radius: @radius-inner;
+  border: 1rpx solid rgba(22, 119, 255, 0.12);
+
+  &:last-child {
+    margin-bottom: 8rpx;
+  }
+}
+
+.relay-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10rpx 12rpx;
+  margin-bottom: 16rpx;
+  line-height: 1.5;
+}
+
+.relay-training {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: @color-relay;
+  word-break: break-all;
+}
+
+.participant-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6rpx;
+  max-width: 100%;
+}
+
+.participant-name {
+  font-size: 26rpx;
+  color: @color-text-secondary;
+}
+
+.empty-participant {
+  font-size: 24rpx;
+  color: @color-text-muted;
+  font-style: italic;
+}
+
+// flex: works with 1 button (join only) or 2 (join + manage)
+.relay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12rpx;
+}
+
+// --- check list ---
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+  padding: 20rpx;
+  background: @color-card;
+  border-radius: @radius-inner;
+  border: 1rpx solid rgba(56, 158, 13, 0.12);
+
+  &:last-child {
+    margin-bottom: 8rpx;
+  }
+}
+
+.check-line {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8rpx;
+  line-height: 1.5;
+}
+
+.check-index {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: @color-check;
+}
+
+.check-name {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: @color-text;
+}
+
+.training-tag {
+  font-size: 24rpx;
+  color: @color-text-secondary;
+}
+
+.bottom-placeholder {
+  height: calc(80rpx + env(safe-area-inset-bottom));
+}
+
+// --- shared button reset (WeChat default border) ---
+.btn {
+  margin: 0 !important;
+  padding: 0 22rpx !important;
+  min-height: 52rpx !important;
+  line-height: 52rpx !important;
+  font-size: 24rpx !important;
+  font-weight: 500 !important;
+  border-radius: 8rpx !important;
+  box-sizing: border-box;
+
+  &::after {
+    border: none;
+  }
+}
+
+// 接龙：区块顶栏「+ 参与」— 所有人可见
+.btn-relay-create {
+  flex-shrink: 0;
+  color: @color-relay !important;
+  background: @color-card !important;
+  border: 1rpx solid @color-relay !important;
+}
+
+// 接龙：每条 entry「加入」— 所有人可见
+.btn-relay-join {
+  color: @color-relay-join !important;
+  background: @color-relay-bg !important;
+  border: 1rpx solid rgba(22, 119, 255, 0.35) !important;
+}
+
+// 接龙：「管理」— 仅创建者可见（wx:if）
+.btn-relay-manage {
+  color: @color-relay-manage !important;
+  background: @color-relay-manage-bg !important;
+  border: 1rpx solid rgba(212, 136, 6, 0.45) !important;
+}
+
+// 接龙：参与者旁「编辑」— 仅本人可见（wx:if），inline 小按钮
+.btn-relay-edit-self {
+  min-height: 44rpx !important;
+  line-height: 44rpx !important;
+  padding: 0 14rpx !important;
+  font-size: 22rpx !important;
+  color: @color-text-secondary !important;
+  background: transparent !important;
+  border: 1rpx dashed #ccc !important;
+}
+
+// 打卡：区块顶栏「+ 打卡」
+.btn-check-create {
+  flex-shrink: 0;
+  color: @color-check !important;
+  background: @color-card !important;
+  border: 1rpx solid @color-check !important;
+}
+
+// 打卡：「编辑」— 仅本人可见（wx:if）；无按钮时 check-line 占满行宽
+.btn-check-edit {
+  flex-shrink: 0;
+  align-self: center;
+  color: @color-check !important;
+  background: @color-check-bg !important;
+  border: 1rpx solid rgba(56, 158, 13, 0.35) !important;
+}
+
+// --- modal ---
+.modal-root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx;
+  box-sizing: border-box;
+}
+
+.modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.modal-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 680rpx;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 44rpx 40rpx 40rpx;
+  box-sizing: border-box;
+  background: @color-card;
+  border-radius: 24rpx;
+  box-shadow: 0 16rpx 48rpx rgba(0, 0, 0, 0.12);
+}
+
+.modal-title {
+  display: block;
+  margin-bottom: 32rpx;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: @color-text;
+}
+
+.form-row {
+  margin-bottom: 28rpx;
+}
+
+.form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 14rpx;
+
+  .form-label {
+    margin-bottom: 0;
+  }
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 12rpx;
+  font-size: 28rpx;
+  color: @color-text-secondary;
+}
+
+.form-hint {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.45;
+  color: #d48806;
+}
+
+.form-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 88rpx;
+  padding: 24rpx 28rpx;
+  font-size: 30rpx;
+  line-height: 1.4;
+  color: @color-text;
+  background: #f7f8fa;
+  border-radius: 12rpx;
+  border: 1rpx solid transparent;
+
+  &:focus {
+    background: @color-card;
+    border-color: rgba(22, 119, 255, 0.35);
+  }
+}
+
+.form-placeholder {
+  font-size: 26rpx;
+  color: #b8b8b8;
+}
+
+.training-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.training-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 80rpx;
+}
+
+.btn-modal-add {
+  flex-shrink: 0;
+  color: @color-check !important;
+  background: @color-check-bg !important;
+  border: 1rpx solid rgba(56, 158, 13, 0.35) !important;
+}
+
+.btn-modal-remove {
+  flex-shrink: 0;
+  min-width: 64rpx !important;
+  padding: 0 16rpx !important;
+  color: #cf1322 !important;
+  background: #fff1f0 !important;
+  border: 1rpx solid rgba(207, 19, 34, 0.3) !important;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 24rpx;
+  margin-top: 40rpx;
+  padding-top: 12rpx;
+}
+
+.modal-btn {
+  flex: 1;
+  margin: 0 !important;
+  height: 92rpx !important;
+  line-height: 92rpx !important;
+  font-size: 30rpx !important;
+  font-weight: 500 !important;
+  border-radius: 14rpx !important;
+
+  &::after {
+    border: none;
+  }
+}
+
+.modal-btn-cancel {
+  color: @color-text-secondary !important;
+  background: #f0f1f3 !important;
+}
+
+.modal-btn-confirm {
+  color: #fff !important;
+  background: #07c160 !important;
+}

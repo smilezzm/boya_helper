@@ -1,0 +1,131 @@
+<!-- pages/user/user.wxml -->
+<navigation-bar title="我的" back="{{false}}" color="black" background="#FFF"></navigation-bar>
+
+<view class="page-container">
+  <scroll-view class="main-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{true}}">
+
+    <!-- 资料区：头像来自准入注册；姓名显示实名 displayName -->
+    <view class="profile-section">
+      <view class="avatar-wrap">
+        <image class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+      </view>
+      <text class="nickname">{{displayName || '未填写实名'}}</text>
+      <view class="role-badge role-badge--{{role}}">{{roleLabel}}</view>
+    </view>
+
+    <!-- 打卡统计（按实名 displayName 聚合，见 models/user.ts） -->
+    <view class="stats-card">
+      <view class="stats-header">
+        <text class="stats-title">打卡统计</text>
+      </view>
+
+      <view class="date-range">
+        <picker
+          class="date-picker"
+          mode="date"
+          value="{{startDate}}"
+          start="{{joinDate}}"
+          end="{{today}}"
+          bind:change="onStartDateChange"
+        >
+          <view class="date-picker-inner">
+            <text class="date-picker-label">起</text>
+            <text class="date-picker-value">{{startDate}}</text>
+          </view>
+        </picker>
+        <text class="date-range-sep">—</text>
+        <picker
+          class="date-picker"
+          mode="date"
+          value="{{endDate}}"
+          start="{{joinDate}}"
+          end="{{today}}"
+          bind:change="onEndDateChange"
+        >
+          <view class="date-picker-inner">
+            <text class="date-picker-label">止</text>
+            <text class="date-picker-value">{{endDate}}</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="range-shortcuts">
+        <button class="btn-shortcut" size="mini" bind:tap="setRangeLast7Days">近 7 天</button>
+        <button class="btn-shortcut" size="mini" bind:tap="setRangeAll">全部</button>
+      </view>
+
+      <view class="count-block">
+        <text class="count-number">{{checkInCount}}</text>
+        <text class="count-label">次打卡</text>
+      </view>
+
+      <view class="check-table">
+        <view class="check-table-head">
+          <text class="col-date">日期</text>
+          <text class="col-content">打卡内容</text>
+        </view>
+
+        <view wx:if="{{checkInRows.length === 0}}" class="empty-hint">该时段暂无打卡记录</view>
+
+        <view class="check-table-row" wx:for="{{checkInRows}}" wx:for-item="row" wx:key="date">
+          <text class="col-date">{{row.date}}</text>
+          <text class="col-content">{{row.content}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 管理员：导出全队打卡 Excel（仅 isAdmin 可见） -->
+    <view wx:if="{{isAdmin}}" class="admin-card">
+      <view class="stats-header">
+        <text class="stats-title">管理员 · 打卡导出</text>
+        <text class="admin-desc">导出矩阵表：列为队员，每行一天，未打卡为空（Excel）</text>
+      </view>
+
+      <view class="date-range">
+        <picker
+          class="date-picker"
+          mode="date"
+          value="{{adminStartDate}}"
+          start="2020-01-01"
+          end="{{today}}"
+          bind:change="onAdminStartDateChange"
+        >
+          <view class="date-picker-inner">
+            <text class="date-picker-label">起</text>
+            <text class="date-picker-value">{{adminStartDate}}</text>
+          </view>
+        </picker>
+        <text class="date-range-sep">—</text>
+        <picker
+          class="date-picker"
+          mode="date"
+          value="{{adminEndDate}}"
+          start="2020-01-01"
+          end="{{today}}"
+          bind:change="onAdminEndDateChange"
+        >
+          <view class="date-picker-inner">
+            <text class="date-picker-label">止</text>
+            <text class="date-picker-value">{{adminEndDate}}</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="range-shortcuts">
+        <button class="btn-shortcut" size="mini" bind:tap="setAdminRangeLast7Days">近 7 天</button>
+        <button class="btn-shortcut" size="mini" bind:tap="setAdminRangeAll">全部</button>
+      </view>
+
+      <button
+        class="btn-export"
+        loading="{{adminExportLoading}}"
+        disabled="{{adminExportLoading}}"
+        bind:tap="onExportCheckIns"
+      >
+        {{adminExportLoading ? '正在生成…' : '导出并打开 Excel'}}
+      </button>
+    </view>
+
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+</view>

@@ -1,0 +1,195 @@
+<!-- pages/home/home.wxml -->
+<navigation-bar title="博雅助手" back="{{false}}" color="black" background="#FFF"></navigation-bar>
+
+<view class="page-container">
+  <scroll-view class="main-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{true}}">
+    <view class="header-title">
+      <text class="today-title">📅团队日程</text>
+    </view>
+
+    <view class="date-list">
+      <view class="date-item" wx:for="{{dateList}}" wx:for-item="day" wx:key="date">
+        <view class="date-header" bind:tap="toggleDate" data-date="{{day.date}}">
+          <text class="date-text">{{day.displayDate}}</text>
+          <text class="arrow">{{day.expanded ? '▼' : '▶'}}</text>
+        </view>
+
+        <view class="date-content" wx:if="{{day.expanded}}">
+          <view class="two-blocks">
+
+            <view class="block relay-block">
+              <view class="block-header">
+                <text class="block-title">接龙</text>
+                <button class="btn btn-relay-create" size="mini" bind:tap="openRelaySheet" data-date="{{day.date}}">+ 参与</button>
+              </view>
+
+              <view wx:if="{{day.relayEntries.length === 0}}" class="empty-hint">暂无接龙，点击「+ 参与」发起</view>
+
+              <view class="relay-entry" wx:for="{{day.relayEntries}}" wx:for-item="entry" wx:key="entryId">
+                <view class="relay-line">
+                  <text class="relay-training">【{{entry.training}}】</text>
+                  <view class="participant-inline" wx:for="{{entry.participants}}" wx:for-item="p" wx:key="participantId">
+                    <text class="participant-name">{{p.displayName}}{{p.note ? '(' + p.note + ')' : ''}}</text>
+                    <button
+                      wx:if="{{p.openId === currentOpenId}}"
+                      class="btn btn-relay-edit-self"
+                      size="mini"
+                      bind:tap="editRelayParticipant"
+                      data-date="{{day.date}}"
+                      data-entry-id="{{entry.entryId}}"
+                      data-participant-id="{{p.participantId}}"
+                    >编辑</button>
+                  </view>
+                  <text wx:if="{{entry.participants.length === 0}}" class="empty-participant">（暂无人）</text>
+                </view>
+                <view class="relay-actions">
+                  <button class="btn btn-relay-join" size="mini" bind:tap="joinRelay" data-date="{{day.date}}" data-entry-id="{{entry.entryId}}">加入</button>
+                  <button
+                    wx:if="{{entry.creatorOpenId === currentOpenId}}"
+                    class="btn btn-relay-manage"
+                    size="mini"
+                    bind:tap="manageRelay"
+                    data-date="{{day.date}}"
+                    data-entry-id="{{entry.entryId}}"
+                  >管理</button>
+                </view>
+              </view>
+            </view>
+
+            <view class="block check-block">
+              <view class="block-header">
+                <text class="block-title">打卡</text>
+                <button class="btn btn-check-create" size="mini" bind:tap="openCheckInput" data-date="{{day.date}}">+ 打卡</button>
+              </view>
+
+              <view wx:if="{{day.checkIns.length === 0}}" class="empty-hint">暂无打卡记录</view>
+
+              <view class="check-item" wx:for="{{day.checkIns}}" wx:for-item="check" wx:for-index="checkIndex" wx:key="checkId">
+                <view class="check-line">
+                  <text class="check-index">{{checkIndex + 1}}.</text>
+                  <text class="check-name">{{check.displayName}}</text>
+                  <text class="training-tag" wx:for="{{check.training}}" wx:for-item="t" wx:key="activityId">{{t.activityId}} {{t.intensity}} </text>
+                </view>
+                <button
+                  wx:if="{{check.openId === currentOpenId}}"
+                  class="btn btn-check-edit"
+                  size="mini"
+                  bind:tap="editCheck"
+                  data-date="{{day.date}}"
+                  data-check-id="{{check.checkId}}"
+                >编辑</button>
+              </view>
+            </view>
+
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+</view>
+
+<!-- 通用编辑弹窗：遮罩与面板分离，避免点击输入框时误触关闭 -->
+<view class="modal-root" wx:if="{{modalVisible}}">
+  <view class="modal-mask" bind:tap="closeModalTap" catch:touchmove="preventTouchMove"></view>
+  <view class="modal-panel" catch:tap="preventModalBubble">
+    <text class="modal-title">{{modalTitle}}</text>
+
+    <!-- 接龙：训练描述 -->
+    <view class="form-row" wx:if="{{modalType === 'createRelay' || modalType === 'manageRelay'}}">
+      <text class="form-label">训练内容</text>
+      <input
+        class="form-input"
+        placeholder="如 五四操场 1k*3@330"
+        placeholder-class="form-placeholder"
+        value="{{modalForm.training}}"
+        data-field="training"
+        bind:input="onModalInput"
+      />
+      <text wx:if="{{modalType === 'manageRelay'}}" class="form-hint">留空并确定将删除整条接龙</text>
+    </view>
+
+    <!-- 接龙：名字 -->
+    <view class="form-row" wx:if="{{modalType === 'createRelay' || modalType === 'joinRelay' || modalType === 'editParticipant'}}">
+      <text class="form-label">名字</text>
+      <input
+        class="form-input"
+        placeholder="请输入名字"
+        placeholder-class="form-placeholder"
+        value="{{modalForm.displayName}}"
+        data-field="displayName"
+        bind:input="onModalInput"
+      />
+      <text wx:if="{{modalType === 'createRelay'}}" class="form-hint">可选；填写则将自己加入该接龙</text>
+      <text wx:if="{{modalType === 'editParticipant'}}" class="form-hint">留空并确定将退出该接龙</text>
+    </view>
+
+    <!-- 接龙：注释 -->
+    <view class="form-row" wx:if="{{modalType === 'createRelay' || modalType === 'joinRelay' || modalType === 'editParticipant'}}">
+      <text class="form-label">注释（可选）</text>
+      <input
+        class="form-input"
+        placeholder="可选"
+        placeholder-class="form-placeholder"
+        value="{{modalForm.note}}"
+        data-field="note"
+        bind:input="onModalInput"
+      />
+    </view>
+
+    <!-- 打卡：名字 -->
+    <view class="form-row" wx:if="{{modalType === 'createCheck' || modalType === 'editCheck'}}">
+      <text class="form-label">名字</text>
+      <input
+        class="form-input"
+        placeholder="请输入名字"
+        placeholder-class="form-placeholder"
+        value="{{modalForm.displayName}}"
+        data-field="displayName"
+        bind:input="onModalInput"
+      />
+      <text wx:if="{{modalType === 'editCheck'}}" class="form-hint">名字留空且训练全删将删除本条打卡</text>
+    </view>
+
+    <!-- 打卡：训练项列表 -->
+    <view class="form-row" wx:if="{{modalType === 'createCheck' || modalType === 'editCheck'}}">
+      <view class="form-label-row">
+        <text class="form-label">训练记录</text>
+        <button class="btn btn-modal-add" size="mini" bind:tap="addTrainingRow">+ 添加</button>
+      </view>
+      <view class="training-row" wx:for="{{modalForm.trainingPairs}}" wx:for-item="pair" wx:for-index="pairIndex" wx:key="pairIndex">
+        <input
+          class="form-input training-input"
+          placeholder="项目，如 强度跑"
+          placeholder-class="form-placeholder"
+          value="{{pair.activityId}}"
+          data-index="{{pairIndex}}"
+          data-field="activityId"
+          bind:input="onTrainingInput"
+        />
+        <input
+          class="form-input training-input"
+          placeholder="强度，如 1k*5@330"
+          placeholder-class="form-placeholder"
+          value="{{pair.intensity}}"
+          data-index="{{pairIndex}}"
+          data-field="intensity"
+          bind:input="onTrainingInput"
+        />
+        <button
+          wx:if="{{modalForm.trainingPairs.length > 1}}"
+          class="btn btn-modal-remove"
+          size="mini"
+          data-index="{{pairIndex}}"
+          bind:tap="removeTrainingRow"
+        >删</button>
+      </view>
+    </view>
+
+    <view class="modal-actions">
+      <button class="modal-btn modal-btn-cancel" bind:tap="closeModalTap">取消</button>
+      <button class="modal-btn modal-btn-confirm" bind:tap="submitModal">确定</button>
+    </view>
+  </view>
+</view>
